@@ -2,8 +2,70 @@
 
 import { detectType } from '@course/utils'
 
-export function deepEquals(a: any, b: any, cache = new Map()): boolean {
+function arePathsEqual(path1: string[], path2: string[]) {
+  if (path1.length !== path2.length) {
+    return false
+  }
 
+  for (let i = 0; i < path1.length; i++) {
+    if (path1[i] !== path2[i]) {
+      return false
+    }
+  }
+
+  return true
+}
+
+export function deepEquals(
+  a: any,
+  b: any,
+  cacheA = new Map<any, Set<any>>(),
+  cacheB = new Map<any, Set<any>>(),
+): boolean {
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) {
+    return a === b
+  }
+
+  const setA = cacheA.has(a) ? cacheA.get(a)! : new Set<any>()
+  const setB = cacheB.has(b) ? cacheB.get(b)! : new Set<any>()
+
+  cacheA.set(a, setA)
+  cacheB.set(b, setB)
+
+  if (setA?.has(b) && setB?.has(a)) {
+    return true
+  }
+
+  //   cache.set(a, currentPath)
+  //   cache.set(b, currentPath)
+
+  if (a === b) {
+    setA.add(b)
+    setB.add(a)
+    return true
+  }
+  const aKeys = Object.keys(a)
+  const bKeys = Object.keys(b)
+
+  if (aKeys.length !== bKeys.length) {
+    return false
+  }
+
+  const aKeysSet = new Set(Object.keys(a))
+
+  for (const bKey of bKeys) {
+    if (!aKeysSet.has(bKey)) {
+      return false
+    }
+
+    currentPath.push(bKey)
+
+    result &&= deepEquals(a[bKey], b[bKey], cache)
+
+    currentPath.pop()
+  }
+
+  return true
 }
 
 // --- Examples ---

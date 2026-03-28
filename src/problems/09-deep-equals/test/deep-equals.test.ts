@@ -311,6 +311,19 @@ implementations.forEach(({ name, fn }) => {
           expect(deepEquals(c, e)).toBe(true)
           expect(deepEquals(d, e)).toBe(true)
         })
+
+        it('case from Stas', () => {
+          const a: any = {}
+          a.self = a
+
+          const b: any = {}
+          const c: any = {}
+
+          b.self = c
+          c.self = b
+
+          expect(deepEquals(a, b)).toBe(true)
+        })
       })
 
       describe('edge cases', () => {
